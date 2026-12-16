@@ -309,8 +309,25 @@ def find_players():
         return 0 if any(k in blob for k in ("tv", "samsung", "lg", "chromecast")) else 1
     seen, out = set(), []
     for p in sorted(players, key=score):
-        if p["id"] not in seen:
-            seen.add(p["id"]); out.append(p)
+        key = (p["id"] or p["name"] + p["base"])
+        if key not in seen:
+            seen.add(key); out.append(p)
+    # remember TVs we've seen so they stay in the picker even when
+    # discovery misses them on a given tap
+    cache_file = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              "known-players.json")
+    try:
+        known = json.load(open(cache_file))
+    except Exception:
+        known = []
+    have = {(p["id"] or p["name"] + p["base"]) for p in out}
+    for p in known:
+        if (p.get("id") or p.get("name", "") + p.get("base", "")) not in have:
+            out.append(p)
+    try:
+        json.dump(out, open(cache_file, "w"))
+    except Exception:
+        pass
     return out
 
 def play(rating_key, target=None):
@@ -424,7 +441,7 @@ html,body{margin:0;height:100%;background:#0b0b10;color:#fff;
 <div id="fallback"><h1 id="fbtitle"></h1></div>
 <div id="title"></div><div id="meta"></div>
 <div id="msg">Tap the poster to start the feature</div>
-<div id="coming"></div><div style="color:#555;font-family:Helvetica,Arial,sans-serif;font-size:11px">wall v42 · auto-update</div></div><div id="rail"><div id="programme"><h2>Also showing today</h2>
+<div id="coming"></div><div style="color:#555;font-family:Helvetica,Arial,sans-serif;font-size:11px">wall v43 · auto-update</div></div><div id="rail"><div id="programme"><h2>Also showing today</h2>
 <div id="cats">
 <a class="cat" data-c="all">All</a><a class="cat" data-c="kids">Kids</a><a class="cat" data-c="adults">Adults</a>
 </div><div id="grid"></div></div></div></div><div id="picker"><h2>Where shall we play it?</h2><div id="devs"></div></div>
@@ -495,7 +512,6 @@ function pickDevice(){
  var x=new XMLHttpRequest();x.open('GET','/api/players',true);
  x.onreadystatechange=function(){if(x.readyState===4&&x.status===200){
   var ps=JSON.parse(x.responseText).players;
-  if(ps.length===1){playOn(ps[0]);return;}
   var html='';
   for(var i=0;i<ps.length;i++){
    html+='<a class="dev" data-i="'+i+'">'+(ps[i].name||'Player')+
