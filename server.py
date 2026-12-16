@@ -419,7 +419,7 @@ html,body{margin:0;height:100%;background:#0b0b10;color:#fff;
 <div id="fallback"><h1 id="fbtitle"></h1></div>
 <div id="title"></div><div id="meta"></div>
 <div id="msg">Tap the poster to start the feature</div>
-<div id="coming"></div><div style="color:#555;font-family:Helvetica,Arial,sans-serif;font-size:11px">wall v38</div></div><div id="rail"><div id="programme"><h2>Also showing today</h2>
+<div id="coming"></div><div style="color:#555;font-family:Helvetica,Arial,sans-serif;font-size:11px">wall v41 · auto-update</div></div><div id="rail"><div id="programme"><h2>Also showing today</h2>
 <div id="cats">
 <a class="cat" data-c="all">All</a><a class="cat" data-c="kids">Kids</a><a class="cat" data-c="adults">Adults</a>
 </div><div id="grid"></div></div></div></div><div id="picker"><h2>Where shall we play it?</h2><div id="devs"></div></div>
