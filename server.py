@@ -118,7 +118,7 @@ def tmdb_titles(category):
         _tmdb_cache["day"] = today; _tmdb_cache["data"] = {}
     if category in _tmdb_cache["data"]:
         return _tmdb_cache["data"][category]
-    params = {"api_key": key, "sort_by": "vote_average.desc",
+    params = {"sort_by": "vote_average.desc",
               "vote_count.gte": 1000, "include_adult": "false",
               "language": "en-GB", "page": 1}
     if category == "kids":
@@ -133,7 +133,12 @@ def tmdb_titles(category):
            + urllib.parse.urlencode(params))
     titles = []
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "ipad-wall"})
+        headers = {"User-Agent": "ipad-wall"}
+        if len(key) > 60:  # Read Access Token (JWT) -> Bearer auth
+            headers["Authorization"] = "Bearer " + key
+        else:              # classic API Key -> query param
+            url += "&api_key=" + urllib.parse.quote(key)
+        req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=10) as r:
             for m in json.load(r).get("results", []):
                 titles.append((m.get("title", "").lower(),
@@ -419,7 +424,7 @@ html,body{margin:0;height:100%;background:#0b0b10;color:#fff;
 <div id="fallback"><h1 id="fbtitle"></h1></div>
 <div id="title"></div><div id="meta"></div>
 <div id="msg">Tap the poster to start the feature</div>
-<div id="coming"></div><div style="color:#555;font-family:Helvetica,Arial,sans-serif;font-size:11px">wall v41 · auto-update</div></div><div id="rail"><div id="programme"><h2>Also showing today</h2>
+<div id="coming"></div><div style="color:#555;font-family:Helvetica,Arial,sans-serif;font-size:11px">wall v42 · auto-update</div></div><div id="rail"><div id="programme"><h2>Also showing today</h2>
 <div id="cats">
 <a class="cat" data-c="all">All</a><a class="cat" data-c="kids">Kids</a><a class="cat" data-c="adults">Adults</a>
 </div><div id="grid"></div></div></div></div><div id="picker"><h2>Where shall we play it?</h2><div id="devs"></div></div>
